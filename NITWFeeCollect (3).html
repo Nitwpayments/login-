@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NIT Warangal — Fee Collect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --blue:#1A4F8B;
+    --blue-light:#EAF2FB;
+    --blue-border:#BBD3EE;
+    --bg:#F4F7FB;
+    --text:#1F2937;
+    --muted:#6B7280;
+    --hint:#9AA5B1;
+    --border:#D9E2EC;
+    --row-border:#EEF2F6;
+    --success:#1E7A4C;
+    --success-bg:#E6F4EC;
+    --warn:#B45309;
+    --warn-bg:#FCEEDC;
+    --danger:#9B2C2C;
+    --danger-bg:#FCEEEE;
+    --danger-border:#E2A8A8;
+    --sans:'Inter',sans-serif;
+    --serif:'Source Serif 4',serif;
+    --mono:'IBM Plex Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--text);}
+  button{font-family:var(--sans);}
+
+  /* form elements */
+  input{
+    width:100%;padding:10px 12px;font-size:14px;border-radius:6px;
+    border:1px solid var(--border);outline:none;font-family:var(--sans);
+    color:var(--text);background:#fff;
+  }
+  input:focus{border-color:var(--blue);}
+  .field{display:block;margin-bottom:16px;}
+  .field-label{display:block;font-size:13px;font-weight:600;color:#3A4452;margin-bottom:6px;}
+  .input-wrap{position:relative;}
+  .input-wrap input{padding-left:36px;}
+  .input-wrap .ic{position:absolute;left:12px;top:12px;color:var(--hint);}
+  .input-wrap input.has-toggle{padding-right:36px;}
+  .toggle-pwd{position:absolute;right:10px;top:9px;cursor:pointer;color:var(--hint);background:none;border:none;padding:2px;display:flex;}
+  .toggle-pwd:hover{color:var(--muted);}
+
+  .alert-box{max-width:340px;text-align:center;}
+  .alert-box .ic-wrap{color:var(--danger);margin-bottom:12px;display:flex;justify-content:center;}
+  .alert-box h3{font-family:var(--serif);font-size:17px;font-weight:700;margin:0 0 8px;color:var(--text);}
+  .alert-box p{font-size:13px;color:var(--muted);margin:0 0 20px;line-height:1.6;}
+
+  .btn{
+    width:100%;padding:12px 16px;font-size:14px;font-weight:600;border-radius:6px;
+    border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn-primary{background:var(--blue);color:#fff;}
+  .btn-secondary{background:transparent;color:var(--blue);border:1px solid var(--border);}
+  .btn[disabled]{opacity:.7;cursor:default;}
+
+  .banner{display:flex;gap:10px;align-items:flex-start;border-radius:6px;padding:12px 14px;font-size:13px;line-height:1.6;margin-bottom:20px;}
+  .banner svg{margin-top:1px;flex-shrink:0;}
+  .banner.error{background:var(--danger-bg);border:1px solid var(--danger-border);color:var(--danger);padding:10px 12px;margin-bottom:16px;gap:8px;}
+  .banner.info{background:var(--blue-light);border:1px solid var(--blue-border);color:var(--blue);}
+
+  table{width:100%;border-collapse:collapse;font-size:14px;}
+  .card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:24px;}
+  .card h3{font-family:var(--serif);font-size:16px;font-weight:700;margin:0 0 16px;color:var(--text);}
+  .mono{font-family:var(--mono);}
+
+  .stamp{
+    display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;
+    letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:4px;
+    transform:rotate(-3deg);
+  }
+  .stamp.success{border:1.5px solid var(--success);color:var(--success);background:var(--success-bg);}
+  .stamp.pending{border:1.5px solid var(--warn);color:var(--warn);background:var(--warn-bg);}
+
+  /* ===== Auth screens ===== */
+  .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+  .auth-grid{width:100%;max-width:920px;display:grid;grid-template-columns:1.1fr 1fr;border-radius:12px;overflow:hidden;border:1px solid var(--border);box-shadow:0 2px 24px rgba(26,79,139,.08);}
+  .auth-left{background:var(--blue);color:#fff;padding:48px 40px;display:flex;flex-direction:column;justify-content:space-between;}
+  .auth-right{background:#fff;padding:48px 40px;}
+  .auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:40px;}
+  .seal{border-radius:50%;border:2px solid rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .seal.lg{width:44px;height:44px;}
+  .seal.md{width:56px;height:56px;border-color:var(--blue);}
+  .seal.sm{width:36px;height:36px;border-color:var(--blue);}
+  .auth-brand-text .name{font-family:var(--serif);font-size:18px;font-weight:700;line-height:1.2;}
+  .auth-brand-text .sub{font-size:12px;letter-spacing:.08em;opacity:.85;text-transform:uppercase;}
+  .auth-left h1{font-family:var(--serif);font-size:28px;line-height:1.35;font-weight:700;margin:0 0 12px;}
+  .auth-left p{font-size:14px;line-height:1.7;opacity:.9;max-width:320px;}
+  .auth-left .foot{font-size:12px;opacity:.7;line-height:1.6;}
+  .auth-right h2{font-family:var(--serif);font-size:22px;font-weight:700;margin:0 0 4px;color:var(--text);}
+  .auth-right .lead{font-size:13px;color:var(--muted);margin:0 0 24px;}
+  .forgot-row{display:flex;justify-content:flex-end;margin-bottom:20px;font-size:12px;color:var(--blue);cursor:pointer;}
+
+  @media(max-width:760px){
+    .auth-grid{grid-template-columns:1fr;}
+    .auth-left{display:none;}
+  }
+
+  /* ===== Dashboard ===== */
+  .dash{min-height:100vh;display:flex;}
+  .sidebar{width:220px;background:#fff;border-right:1px solid var(--border);padding:24px 16px;display:flex;flex-direction:column;justify-content:space-between;flex-shrink:0;}
+  .brand-row{display:flex;align-items:center;gap:10px;padding:0 8px;margin-bottom:32px;}
+  .brand-row .name{font-family:var(--serif);font-weight:700;font-size:14px;color:var(--text);}
+  .brand-row .sub{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+  .nav-btn{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:4px;border-radius:6px;border:none;background:transparent;color:#4B5563;font-weight:500;font-size:14px;cursor:pointer;text-align:left;}
+  .nav-btn.active{background:var(--blue-light);color:var(--blue);font-weight:600;}
+  .signout-btn{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:13px;cursor:pointer;}
+
+  .main{flex:1;display:flex;flex-direction:column;min-width:0;}
+  .topbar{background:var(--blue);color:#fff;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;}
+  .topbar .title{font-family:var(--serif);font-size:18px;font-weight:700;}
+  .topbar .who{text-align:right;}
+  .topbar .who .nm{font-size:13px;font-weight:600;}
+  .topbar .who .roll{font-size:11px;opacity:.8;font-family:var(--mono);}
+  .content{padding:32px;flex:1;}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+  .stat-card .label{font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em;}
+  .stat-card .value{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--text);}
+  .stat-card .value.warn{color:var(--warn);}
+
+  .overview-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:24px;}
+  .overview-header h2{font-family:var(--serif);font-size:20px;font-weight:700;margin:0 0 4px;color:var(--text);}
+  .overview-header p{font-size:13px;color:var(--muted);margin:0;}
+  .overview-badge{flex-shrink:0;background:var(--blue-light);color:var(--blue);font-size:12px;font-weight:600;padding:6px 14px;border-radius:999px;white-space:nowrap;}
+
+  .quick-actions{display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap;}
+  .quick-action{flex:1;min-width:160px;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:14px 16px;cursor:pointer;font-size:13px;font-weight:600;color:var(--text);text-align:left;font-family:var(--sans);}
+  .quick-action:hover{border-color:var(--blue);}
+  .quick-action .qa-icon{width:32px;height:32px;border-radius:8px;background:var(--blue-light);color:var(--blue);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+  .notice-list{list-style:none;margin:0;padding:0;}
+  .notice-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--row-border);font-size:13px;color:#4B5563;line-height:1.6;}
+  .notice-item:last-child{border-bottom:none;}
+  .notice-item .dot{width:6px;height:6px;border-radius:50%;background:var(--blue);margin-top:7px;flex-shrink:0;}
+
+  .stat-icon{width:36px;height:36px;border-radius:8px;background:var(--blue-light);color:var(--blue);display:flex;align-items:center;justify-content:center;margin-bottom:14px;}
+  .stat-icon.warn{background:var(--warn-bg);color:var(--warn);}
+
+  .ledger-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--row-border);font-size:13px;}
+  .ledger-row:last-child{border-bottom:none;}
+  .ledger-row .left{display:flex;align-items:center;gap:12px;}
+  .ledger-row .row-icon{width:32px;height:32px;border-radius:8px;background:var(--success-bg);color:var(--success);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .ledger-row .lbl{color:var(--text);font-weight:600;}
+  .ledger-row .id{color:var(--hint);font-family:var(--mono);font-size:12px;}
+  .ledger-row .amt{font-family:var(--mono);}
+  .ledger-row .dt{font-size:12px;color:var(--hint);}
+
+  @media(max-width:760px){
+    .sidebar{width:72px;}
+    .sidebar .brand-row .name, .sidebar .brand-row .sub, .nav-btn span.lbl{display:none;}
+    .stat-grid{grid-template-columns:1fr;}
+  }
+
+  /* ===== Modal ===== */
+  .modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:24px;}
+  .modal-box{background:#fff;border-radius:8px;max-width:440px;width:100%;padding:32px;}
+  .modal-box .head{display:flex;align-items:center;gap:10px;margin-bottom:20px;}
+  .modal-box .head .name{font-family:var(--serif);font-weight:700;font-size:16px;color:var(--text);}
+  .modal-box .head .sub{font-size:12px;color:var(--muted);}
+  .modal-box table{font-size:13px;}
+  .modal-box table tr{border-top:1px solid var(--row-border);}
+  .modal-box table td{padding:8px 0;}
+  .modal-box table td:first-child{color:var(--muted);}
+  .modal-box table td:last-child{text-align:right;font-family:var(--mono);color:var(--text);}
+  .modal-foot{display:flex;gap:10px;margin-top:28px;}
+  .modal-note{font-size:11px;color:var(--hint);margin-top:14px;text-align:center;}
+
+  /* History table */
+  .hist-table th{text-align:left;color:var(--muted);text-transform:uppercase;font-size:11px;letter-spacing:.05em;padding:0 0 10px;}
+  .hist-table td{padding:12px 0;border-top:1px solid var(--row-border);}
+  .hist-table .amt{text-align:right;font-family:var(--mono);}
+  .hist-table .stat-col{text-align:center;}
+  .hist-table .recv-col{text-align:right;}
+  .view-btn{border:1px solid var(--border);background:transparent;color:var(--blue);border-radius:6px;padding:6px 10px;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+  .hist-wrap{overflow-x:auto;}
+  .hist-table{min-width:520px;font-size:13px;}
+
+  .total-row{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0;border-top:2px solid var(--blue);margin-bottom:24px;}
+  .total-row .lbl{font-size:14px;font-weight:600;color:var(--text);}
+  .total-row .val{font-family:var(--serif);font-size:28px;font-weight:700;color:var(--blue);}
+
+  .ledger-total{border-top:2px solid var(--blue);}
+  .ledger-total td{padding:12px 0;font-weight:700;color:var(--text);}
+  .ledger-total td:last-child{font-family:var(--mono);color:var(--blue);}
+
+  .profile-head{display:flex;align-items:center;gap:14px;margin-bottom:20px;}
+  .avatar{width:56px;height:56px;border-radius:50%;background:var(--blue-light);color:var(--blue);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:22px;font-weight:700;}
+  .profile-head .nm{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--text);}
+  .profile-head .pr{font-size:13px;color:var(--muted);}
+  .profile-table td:first-child{color:var(--muted);width:40%;}
+  .profile-table td:last-child{color:var(--text);font-weight:500;}
+  .profile-table tr{border-top:1px solid var(--row-border);}
+  .profile-table tr:first-child{border-top:none;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ===================== Data ===================== */
+const STUDENT = {
+  name: "Vivek Katuri",
+  roll: "842030",
+  program: "B.Tech - Computer Science & Engineering",
+  semester: "4th Year, Semester 1 (4-1)",
+  email: "kb842030@student.nitw.ac.in",
+  dob: "2003-03-02",
+};
+
+const FEE_ITEMS = [
+  { label: "Tuition fee", amount: 45000 },
+  { label: "University development fee", amount: 8000 },
+  { label: "Examination fee", amount: 2500 },
+  { label: "Library & lab fee", amount: 4000 },
+  { label: "Fest fee", amount: 3000 },
+];
+const FEE_TOTAL = FEE_ITEMS.reduce((s, i) => s + i.amount, 0);
+
+const INITIAL_HISTORY = [
+  { id: "NITW/FC/2026/000182", label: "Semester 5 fee", date: "2026-01-14", amount: 61800, status: "Success" },
+  { id: "NITW/FC/2025/000091", label: "Semester 4 fee", date: "2025-08-09", amount: 61800, status: "Success" },
+];
+
+const DEMO_EMAIL = "kb842030@student.nitw.ac.in";
+const DEMO_PASSWORD = "842030@vivek";
+const VERIFICATION_PIN = "970017";
+
+/* ===================== Helpers ===================== */
+function formatINR(n){ return "₹" + n.toLocaleString("en-IN"); }
+function formatDate(d){
+  return new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+}
+
+/* ===================== Icons (inline SVG, lucide-style) ===================== */
+function icon(name, size, strokeWidth){
+  size = size || 16;
+  strokeWidth = strokeWidth || 2;
+  const common = `xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round"`;
+  const paths = {
+    mail: `<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>`,
+    lock: `<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>`,
+    shield: `<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>`,
+    card: `<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>`,
+    history: `<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>`,
+    user: `<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>`,
+    download: `<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>`,
+    check: `<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>`,
+    alert: `<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>`,
+    logout: `<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>`,
+    arrow: `<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>`,
+    wallet: `<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>`,
+    file: `<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/><line x1="10" x2="8" y1="9" y2="9"/>`,
+    grad: `<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>`,
+    building: `<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>`,
+    eye: `<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>`,
+    eyeoff: `<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>`,
+    calendar: `<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>`,
+    bell: `<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>`,
+  };
+  return `<svg ${common}>${paths[name] || ""}</svg>`;
+}
+
+/* ===================== State ===================== */
+const state = {
+  screen: "login",        // login | verify | dashboard
+  activeTab: "overview",  // overview | pay | history | profile
+  history: INITIAL_HISTORY.slice(),
+  receipt: null,
+  sentCode: VERIFICATION_PIN,
+  verifyError: "",
+};
+
+/* ===================== Render ===================== */
+function render(){
+  const app = document.getElementById("app");
+  if(state.screen === "login"){
+    app.innerHTML = authShell(loginScreenHtml());
+    bindLogin();
+  } else if(state.screen === "verify"){
+    app.innerHTML = authShell(verifyScreenHtml());
+    bindVerify();
+  } else {
+    app.innerHTML = dashboardHtml();
+    bindDashboard();
+  }
+}
+
+/* ===================== Auth shell ===================== */
+function authShell(rightContent){
+  return `
+  <div class="auth-wrap">
+    <div class="auth-grid">
+      <div class="auth-left">
+        <div>
+          <div class="auth-brand">
+            <div class="seal lg">${icon("building", 22, 1.75)}</div>
+            <div class="auth-brand-text">
+              <div class="name">NIT Warangal</div>
+              <div class="sub">Fee Collect Portal</div>
+            </div>
+          </div>
+          <h1>Office of the Dean<br/>(Academic &amp; Student Affairs)</h1>
+          <p>Sign in with your registered institute email to view your fee ledger, review the current semester's fee breakdown, and proceed to the official SBI Collect payment gateway.</p>
+        </div>
+        <div class="foot">
+          Sample student fee dashboard built for demonstration purposes. All payments are completed on SBI's official SBI Collect portal; this site does not process or store payment information.
+        </div>
+      </div>
+      <div class="auth-right">${rightContent}</div>
+    </div>
+  </div>`;
+}
+
+/* ===================== Login screen ===================== */
+function loginScreenHtml(){
+  return `
+    <h2>Sign in</h2>
+    <p class="lead">Enter your registered institute credentials to continue.</p>
+    <form id="login-form">
+      <label class="field">
+        <span class="field-label">Institute email</span>
+        <div class="input-wrap">
+          <span class="ic">${icon("mail",16)}</span>
+          <input type="text" inputmode="email" id="login-email" placeholder="rollno@student.nitw.ac.in" autocomplete="username" />
+        </div>
+      </label>
+      <label class="field">
+        <span class="field-label">Password</span>
+        <div class="input-wrap">
+          <span class="ic">${icon("lock",16)}</span>
+          <input type="password" id="login-password" class="has-toggle" placeholder="••••••••" autocomplete="current-password" />
+          <button type="button" class="toggle-pwd" id="toggle-login-password" aria-label="Show password">${icon("eye",16)}</button>
+        </div>
+      </label>
+      <div class="forgot-row">Forgot password?</div>
+      <button type="submit" class="btn btn-primary">Continue ${icon("arrow",16)}</button>
+    </form>
+  `;
+}
+
+function bindLogin(){
+  document.getElementById("toggle-login-password").addEventListener("click", function(){
+    const input = document.getElementById("login-password");
+    const showing = input.type === "text";
+    input.type = showing ? "password" : "text";
+    this.innerHTML = icon(showing ? "eye" : "eyeoff", 16);
+    this.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+  });
+
+  document.getElementById("login-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    const email = document.getElementById("login-email").value.trim().toLowerCase();
+    const password = document.getElementById("login-password").value;
+    if(!email || !password){
+      showAlertPopup("Sign-in failed", "Please enter both your email and password.");
+      return;
+    }
+    if(email !== DEMO_EMAIL.toLowerCase() || password !== DEMO_PASSWORD){
+      showAlertPopup("Sign-in failed", "Incorrect email or password. Please check and try again.");
+      return;
+    }
+    state.screen = "verify";
+    render();
+  });
+}
+
+/* ===================== Alert popup ===================== */
+function showAlertPopup(title, message){
+  const existing = document.getElementById("alert-popup");
+  if(existing) existing.remove();
+
+  const overlay = document.createElement("div");
+  overlay.className = "modal-overlay";
+  overlay.id = "alert-popup";
+  overlay.innerHTML = `
+    <div class="modal-box alert-box">
+      <div class="ic-wrap">${icon("alert", 40)}</div>
+      <h3>${escapeHtml(title)}</h3>
+      <p>${escapeHtml(message)}</p>
+      <button class="btn btn-primary" id="alert-ok">OK</button>
+    </div>`;
+  document.body.appendChild(overlay);
+
+  const close = () => overlay.remove();
+  overlay.querySelector("#alert-ok").addEventListener("click", close);
+  overlay.addEventListener("click", function(e){
+    if(e.target === overlay) close();
+  });
+}
+
+/* ===================== Verify screen ===================== */
+function verifyScreenHtml(){
+  return `
+    <h2>Verify your identity</h2>
+    <p class="lead">For your security, confirm a few additional details before we open your fee ledger.</p>
+    <div class="banner info">
+      ${icon("shield",18)}
+      <span>A verification code has been sent to your registered email address. Please enter it below along with your roll number and date of birth to continue.</span>
+    </div>
+    ${state.verifyError ? `<div class="banner error">${icon("alert",16)}<span>${escapeHtml(state.verifyError)}</span></div>` : ""}
+    <form id="verify-form">
+      <label class="field">
+        <span class="field-label">Roll number</span>
+        <input type="text" id="verify-roll" placeholder="e.g. 21CS1042" value="${STUDENT.roll}" />
+      </label>
+      <label class="field">
+        <span class="field-label">Date of birth</span>
+        <input type="date" id="verify-dob" value="${STUDENT.dob}" />
+      </label>
+      <label class="field">
+        <span class="field-label">Verification code</span>
+        <input type="text" id="verify-code" maxlength="6" placeholder="6-digit code" style="font-family:var(--mono);letter-spacing:.2em;" />
+      </label>
+      <button type="submit" class="btn btn-primary">Verify &amp; continue ${icon("arrow",16)}</button>
+      <button type="button" id="verify-back" class="btn btn-secondary" style="margin-top:10px;">Back to login</button>
+    </form>
+  `;
+}
+
+function bindVerify(){
+  document.getElementById("verify-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    const roll = document.getElementById("verify-roll").value.trim();
+    const dob = document.getElementById("verify-dob").value;
+    const code = document.getElementById("verify-code").value.trim();
+    if(!roll || !dob || !code){
+      state.verifyError = "Please fill in all fields.";
+      render();
+      return;
+    }
+    if(roll.toUpperCase() !== STUDENT.roll.toUpperCase()){
+      state.verifyError = "Roll number does not match our records.";
+      render();
+      return;
+    }
+    if(dob !== STUDENT.dob){
+      state.verifyError = "Date of birth does not match our records.";
+      render();
+      return;
+    }
+    if(code !== state.sentCode){
+      state.verifyError = "Incorrect verification code. Please check and try again.";
+      render();
+      return;
+    }
+    state.verifyError = "";
+    state.screen = "dashboard";
+    render();
+  });
+  document.getElementById("verify-back").addEventListener("click", function(){
+    state.screen = "login";
+    render();
+  });
+}
+
+/* ===================== Dashboard shell ===================== */
+function dashboardHtml(){
+  const titles = { overview: "Overview", pay: "Pay fees", history: "Payment history", profile: "Profile" };
+  return `
+  <div class="dash">
+    <div class="sidebar">
+      <div>
+        <div class="brand-row">
+          <div class="seal sm">${icon("building",18,1.75)}</div>
+          <div>
+            <div class="name">NIT Warangal</div>
+            <div class="sub">Fee Collect</div>
+          </div>
+        </div>
+        ${navBtn("overview","wallet","Overview")}
+        ${navBtn("pay","card","Pay fees")}
+        ${navBtn("history","history","Payment history")}
+        ${navBtn("profile","user","Profile")}
+      </div>
+      <button class="signout-btn" id="signout-btn">${icon("logout",16)}<span class="lbl">Sign out</span></button>
+    </div>
+    <div class="main">
+      <div class="topbar">
+        <div class="title">${titles[state.activeTab]}</div>
+        <div class="who">
+          <div class="nm">${STUDENT.name}</div>
+          <div class="roll">${STUDENT.roll}</div>
+        </div>
+      </div>
+      <div class="content" id="tab-content">${tabContentHtml()}</div>
+    </div>
+  </div>
+  ${state.receipt ? receiptModalHtml(state.receipt) : ""}
+  `;
+}
+
+function navBtn(id, ic, label){
+  return `<button class="nav-btn ${state.activeTab===id?"active":""}" data-tab="${id}">${icon(ic,17)}<span class="lbl">${label}</span></button>`;
+}
+
+function tabContentHtml(){
+  const outstanding = FEE_TOTAL;
+  if(state.activeTab === "overview") return overviewHtml(outstanding);
+  if(state.activeTab === "pay") return payHtml(outstanding);
+  if(state.activeTab === "history") return historyHtml();
+  return profileHtml();
+}
+
+/* ===================== Overview ===================== */
+function overviewHtml(outstanding){
+  return `
+    <div class="overview-header">
+      <div>
+        <h2>Welcome back, ${STUDENT.name.split(" ")[0]}</h2>
+        <p>Here's a summary of your fee status for ${STUDENT.semester}.</p>
+      </div>
+      <span class="overview-badge">${STUDENT.roll}</span>
+    </div>
+
+    <div class="quick-actions">
+      <button class="quick-action" data-quick="pay">
+        <span class="qa-icon">${icon("card",16)}</span>
+        Pay semester fee
+      </button>
+      <button class="quick-action" data-quick="history">
+        <span class="qa-icon">${icon("history",16)}</span>
+        View payment history
+      </button>
+      <button class="quick-action" data-quick="receipt">
+        <span class="qa-icon">${icon("download",16)}</span>
+        Download last receipt
+      </button>
+    </div>
+
+    <div class="stat-grid">
+      <div class="card stat-card">
+        <div class="stat-icon ${outstanding>0?"warn":""}">${icon(outstanding>0?"card":"check", 18)}</div>
+        <div class="label">Outstanding balance</div>
+        <div class="value ${outstanding>0?"warn":""}">${formatINR(outstanding)}</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-icon">${icon("calendar", 18)}</div>
+        <div class="label">Current term</div>
+        <div class="value">${STUDENT.semester}</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-icon">${icon("grad", 18, 1.75)}</div>
+        <div class="label">Program</div>
+        <div class="value">B.Tech CSE</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:24px;">
+      <h3>Fee ledger — ${STUDENT.semester}</h3>
+      <table>
+        <tbody>
+          ${FEE_ITEMS.map((item,idx)=>`
+            <tr ${idx>0?'style="border-top:1px solid var(--row-border);"':''}>
+              <td style="padding:10px 0;color:#4B5563;">${item.label}</td>
+              <td style="padding:10px 0;text-align:right;" class="mono">${formatINR(item.amount)}</td>
+            </tr>`).join("")}
+          <tr class="ledger-total">
+            <td>Total payable</td>
+            <td>${formatINR(FEE_TOTAL)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin-bottom:24px;">
+      <h3>Notices</h3>
+      <ul class="notice-list">
+        <li class="notice-item"><span class="dot"></span><span>Last date for payment of ${STUDENT.semester} fee without late charges is <strong>15 Jul 2026</strong>.</span></li>
+        <li class="notice-item"><span class="dot"></span><span>A late fee of ₹500 per week applies for payments made after the due date.</span></li>
+        <li class="notice-item"><span class="dot"></span><span>For payment-related queries, contact the Accounts Section at <strong>accounts@nitw.ac.in</strong> or +91-870-246-2000.</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Recent activity</h3>
+      ${state.history.slice(0,2).map(h=>`
+        <div class="ledger-row">
+          <div class="left">
+            <div class="row-icon">${icon("check",16)}</div>
+            <div>
+              <div class="lbl">${h.label}</div>
+              <div class="id">${h.id}</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div class="amt">${formatINR(h.amount)}</div>
+            <div class="dt">${formatDate(h.date)}</div>
+          </div>
+        </div>`).join("")}
+    </div>
+  `;
+}
+
+/* ===================== Pay ===================== */
+function payHtml(outstanding){
+  return `
+    <div class="card">
+      <h3>Pay semester fee — ${STUDENT.semester}</h3>
+      <table style="margin-bottom:20px;">
+        <tbody>
+          ${FEE_ITEMS.map((item,idx)=>`
+            <tr ${idx>0?'style="border-top:1px solid var(--row-border);"':''}>
+              <td style="padding:8px 0;color:#4B5563;">${item.label}</td>
+              <td style="padding:8px 0;text-align:right;" class="mono">${formatINR(item.amount)}</td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+      <div class="total-row">
+        <span class="lbl">Amount payable</span>
+        <span class="val">${formatINR(outstanding)}</span>
+      </div>
+      <div class="banner info">
+        ${icon("shield",18)}
+        <span>Payment is processed externally on SBI's official SBI Collect portal. You'll be redirected to <strong>onlinesbi.sbi</strong> to complete your transaction securely.</span>
+      </div>
+      <button id="pay-sbi" class="btn btn-primary">Proceed to SBI Collect ${icon("arrow",16)}</button>
+      <p class="modal-note" style="margin-top:12px;">
+        You'll be redirected to the official SBI Collect website in a new tab to complete your payment.
+      </p>
+    </div>
+  `;
+}
+
+/* ===================== History ===================== */
+function historyHtml(){
+  return `
+    <div class="card">
+      <h3>Payment history</h3>
+      <div class="hist-wrap">
+        <table class="hist-table">
+          <thead>
+            <tr>
+              <th>Transaction ID</th>
+              <th>Date</th>
+              <th>Description</th>
+              <th style="text-align:right;">Amount</th>
+              <th class="stat-col">Status</th>
+              <th class="recv-col">Receipt</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.history.map((h,idx)=>`
+              <tr>
+                <td class="mono">${h.id}</td>
+                <td style="color:#4B5563;">${formatDate(h.date)}</td>
+                <td style="color:#4B5563;">${h.label}</td>
+                <td class="amt">${formatINR(h.amount)}</td>
+                <td class="stat-col"><span class="stamp ${h.status==='Success'?'success':'pending'}">${h.status}</span></td>
+                <td class="recv-col"><button class="view-btn" data-receipt-idx="${idx}">${icon("file",14)} View</button></td>
+              </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* ===================== Profile ===================== */
+function profileHtml(){
+  const initials = STUDENT.name.split(" ").map(n=>n[0]).join("");
+  const rows = [
+    ["Full name", STUDENT.name],
+    ["Roll number", STUDENT.roll],
+    ["Program", STUDENT.program],
+    ["Current semester", STUDENT.semester],
+    ["Institute email", STUDENT.email],
+    ["Date of birth", formatDate(STUDENT.dob)],
+  ];
+  return `
+    <div class="card">
+      <div class="profile-head">
+        <div class="avatar">${initials}</div>
+        <div>
+          <div class="nm">${STUDENT.name}</div>
+          <div class="pr">${STUDENT.program}</div>
+        </div>
+      </div>
+      <table class="profile-table">
+        <tbody>
+          ${rows.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+/* ===================== Receipt modal ===================== */
+function receiptModalHtml(txn){
+  return `
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal-box">
+      <div class="head">
+        <div class="seal md">${icon("grad",26,1.75)}</div>
+        <div>
+          <div class="name">NIT Warangal — Fee Collect</div>
+          <div class="sub">Payment receipt</div>
+        </div>
+      </div>
+      <table>
+        <tbody>
+          <tr><td>Receipt no.</td><td>${txn.id}</td></tr>
+          <tr><td>Student name</td><td>${STUDENT.name}</td></tr>
+          <tr><td>Roll number</td><td>${STUDENT.roll}</td></tr>
+          <tr><td>Description</td><td>${txn.label}</td></tr>
+          <tr><td>Date</td><td>${formatDate(txn.date)}</td></tr>
+          <tr><td>Amount paid</td><td>${formatINR(txn.amount)}</td></tr>
+          <tr><td>Status</td><td>${txn.status}</td></tr>
+        </tbody>
+      </table>
+      <div style="display:flex;justify-content:center;margin-top:20px;">
+        <span class="stamp ${txn.status==='Success'?'success':'pending'}">${txn.status}</span>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" id="receipt-print">${icon("download",16)} Save as PDF</button>
+        <button class="btn btn-secondary" id="receipt-close">Close</button>
+      </div>
+      <p class="modal-note">Sample receipt for demonstration purposes only.</p>
+    </div>
+  </div>`;
+}
+
+/* ===================== Dashboard bindings ===================== */
+function bindDashboard(){
+  document.querySelectorAll(".nav-btn").forEach(btn=>{
+    btn.addEventListener("click", function(){
+      state.activeTab = this.getAttribute("data-tab");
+      render();
+    });
+  });
+
+  if(state.activeTab === "overview"){
+    document.querySelectorAll("[data-quick]").forEach(btn=>{
+      btn.addEventListener("click", function(){
+        const action = this.getAttribute("data-quick");
+        if(action === "pay"){
+          state.activeTab = "pay";
+          render();
+        } else if(action === "history"){
+          state.activeTab = "history";
+          render();
+        } else if(action === "receipt"){
+          state.receipt = state.history[0];
+          render();
+        }
+      });
+    });
+  }
+
+  document.getElementById("signout-btn").addEventListener("click", function(){
+    state.screen = "login";
+    state.activeTab = "overview";
+    state.verifyError = "";
+    render();
+  });
+
+  if(state.activeTab === "pay"){
+    const sbiBtn = document.getElementById("pay-sbi");
+    if(sbiBtn){
+      sbiBtn.addEventListener("click", function(){
+        window.open("https://www.onlinesbi.sbi/sbicollect/icollecthome.htm", "_blank", "noopener,noreferrer");
+      });
+    }
+  }
+
+  if(state.activeTab === "history"){
+    document.querySelectorAll("[data-receipt-idx]").forEach(btn=>{
+      btn.addEventListener("click", function(){
+        const idx = parseInt(this.getAttribute("data-receipt-idx"), 10);
+        state.receipt = state.history[idx];
+        render();
+      });
+    });
+  }
+
+  if(state.receipt){
+    document.getElementById("receipt-close").addEventListener("click", function(){
+      state.receipt = null;
+      render();
+    });
+    document.getElementById("receipt-print").addEventListener("click", function(){
+      window.print();
+    });
+  }
+}
+
+/* ===================== Init ===================== */
+render();
+</script>
+</body>
+</html>
